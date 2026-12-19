@@ -60,3 +60,21 @@ def test_analysis(tmp_path):
         assert (out / "figures" / f).exists(), f
     md = (out / "RESULTS.md").read_text(encoding="utf-8")
     assert "H1" in md and "H5" in md and "figures/delivery_rate.png" in md
+
+
+def test_analysis_with_direct_baseline(tmp_path):
+    raw, out = tmp_path / "raw", tmp_path / "res"
+    make_run(raw, "ram")
+    make_run(raw, "sqlite")
+    # direct: kesinti sirasinda (t_gen 1002..1007) uretilen 50 mesaj kayip
+    make_run(raw, "direct", lost_ids=[f"s0-0-{i:06d}" for i in range(20, 70)], dup=0)
+    assert analysis.main(["--raw", str(raw), "--out", str(out)]) == 0
+
+    df = pd.read_csv(out / "summary.csv").set_index("strategy")
+    d = df.loc["direct"]
+    assert d["delivery_rate"] == pytest.approx(0.5)
+    assert d["lost"] == 50
+    assert d["outage_frac"] == pytest.approx(0.5)
+    assert (out / "figures" / "timeline_outage_direct.png").exists()
+    md = (out / "RESULTS.md").read_text(encoding="utf-8")
+    assert "**H6**" in md and "direct teslim=50%" in md

@@ -14,7 +14,8 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 MB = 1024 * 1024
-COLORS = {"ram": "#1f77b4", "sqlite": "#ff7f0e"}
+COLORS = {"ram": "#1f77b4", "sqlite": "#ff7f0e", "direct": "#7f7f7f"}
+STRATEGY_ORDER = ["ram", "sqlite", "direct"]  # direct: tamponsuz baseline
 GROUP = ["scenario", "strategy", "rate", "outage_s"]
 T975 = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365, 8: 2.306,
         9: 2.262, 10: 2.228, 11: 2.201, 12: 2.179, 13: 2.160, 14: 2.145, 15: 2.131,
@@ -22,7 +23,18 @@ T975 = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365, 8
 METRICS = ["delivery_rate", "lost", "duplicates", "put_us_p50", "put_us_p95", "put_us_p99",
            "residence_mean_s", "residence_p95_s", "residence_outage_mean_s", "residence_outage_p95_s",
            "e2e_ms_p50", "e2e_ms_p95", "e2e_ms_p99", "drain_s", "backlog_peak", "rss_peak_mb",
-           "rss_delta_mb", "disk_peak_mb", "achieved_rate", "dropped"]
+           "rss_delta_mb", "disk_peak_mb", "achieved_rate", "dropped", "outage_frac"]
+
+
+def strategies_in(df) -> list[str]:
+    """Veride bulunan stratejiler, sabit sırada (ram, sqlite, direct, sonra diğerleri)."""
+    present = [str(x) for x in df["strategy"].dropna().unique()]
+    return [s for s in STRATEGY_ORDER if s in present] + sorted(set(present) - set(STRATEGY_ORDER))
+
+
+def _offsets(n: int, total: float = 0.8):
+    w = total / max(n, 1)
+    return w, [(i - (n - 1) / 2) * w for i in range(n)]
 
 
 def t_crit(n: int) -> float:
@@ -120,6 +132,9 @@ def compute_metrics(run: dict) -> dict:
     else:
         for k in ["backlog_peak", "rss_peak_mb", "rss_delta_mb", "disk_peak_mb", "dropped"]:
             out[k] = nan
+    t_s, t_e = m.get("t_start"), m.get("t_prod_end")
+    out["outage_frac"] = ((t_up - t_down) / (t_e - t_s)
+                          if None not in (t_up, t_down, t_s, t_e) and t_e > t_s else nan)
     if P and len(prod):
         end = m.get("t_prod_end")
         start = prod["t_gen"].min()
@@ -167,11 +182,12 @@ def fig_delivery(agg, d: Path):
     a["lbl"] = a["scenario"] + "\n" + a["rate"].astype(str) + "/s, " + a["outage_s"].astype(str) + "s"
     labels = list(dict.fromkeys(a.sort_values(["scenario", "rate", "outage_s"])["lbl"]))
     fig, ax = plt.subplots(figsize=(max(7, 0.9 * len(labels) + 2), 4.5))
-    w = 0.38
-    for i, s in enumerate(["ram", "sqlite"]):
+    strats = strategies_in(a)
+    w, offs = _offsets(len(strats))
+    for s, off in zip(strats, offs):
         sub = a[a["strategy"] == s].set_index("lbl").reindex(labels)
-        ax.bar(np.arange(len(labels)) + (i - 0.5) * w, sub["delivery_rate_mean"] * 100, w,
-               yerr=_err(sub, "delivery_rate").values * 100, capsize=3, label=s, color=COLORS[s])
+        ax.bar(np.arange(len(labels)) + off, sub["delivery_rate_mean"] * 100, w,
+               yerr=_err(sub, "delivery_rate").values * 100, capsize=3, label=s, color=COLORS.get(s))
     ax.set_xticks(np.arange(len(labels)))
     ax.set_xticklabels(labels, fontsize=8)
     ax.set_ylabel("Teslim orani (%)")
@@ -185,13 +201,13 @@ def fig_drain(agg, d: Path):
     outs = sorted(agg["outage_s"].dropna().unique())
     fig, axes = plt.subplots(1, len(outs), figsize=(5 * len(outs), 4.2), squeeze=False)
     for ax, o in zip(axes[0], outs):
-        for s in ["ram", "sqlite"]:
+        for s in [x for x in strategies_in(agg) if x != "direct"]:  # direct'te birikim yok
             sub = agg[(agg["outage_s"] == o) & (agg["strategy"] == s) & (agg["scenario"] == "outage")]
             if not len(sub):
                 sub = agg[(agg["outage_s"] == o) & (agg["strategy"] == s)]
             sub = sub.groupby("rate", as_index=False)[["drain_s_mean", "drain_s_ci95"]].mean().sort_values("rate")
             ax.errorbar(sub["rate"], sub["drain_s_mean"], yerr=sub["drain_s_ci95"].fillna(0),
-                        marker="o", capsize=3, label=s, color=COLORS[s])
+                        marker="o", capsize=3, label=s, color=COLORS.get(s))
         ax.set_title(f"Kesinti {o:g} sn")
         ax.set_xlabel("Uretim hizi (mesaj/sn)")
         ax.set_ylabel("Drain suresi (sn)")
@@ -202,6 +218,7 @@ def fig_drain(agg, d: Path):
 
 def fig_put(df, d: Path):
     g = df.groupby("strategy")[["put_us_p50", "put_us_p95", "put_us_p99"]].mean()
+    g = g.reindex([s for s in strategies_in(df) if s in g.index])
     fig, ax = plt.subplots(figsize=(6, 4.2))
     w = 0.25
     for i, c in enumerate(["put_us_p50", "put_us_p95", "put_us_p99"]):
@@ -210,16 +227,16 @@ def fig_put(df, d: Path):
     ax.set_xticklabels(g.index)
     ax.set_yscale("log")
     ax.set_ylabel("put suresi (us, log)")
-    ax.set_title("Tamponlama (put) gecikmesi: p50/p95/p99")
+    ax.set_title("Tamponlama (put) gecikmesi: p50/p95/p99\n(direct: publish cagrisi)")
     ax.legend(title="yuzdelik")
     _save(fig, d / "put_latency.png")
 
 
 def fig_resources(df, d: Path):
     fig, axes = plt.subplots(1, 2, figsize=(11, 4.2))
-    for s in ["ram", "sqlite"]:
+    for s in strategies_in(df):
         sub = df[df["strategy"] == s]
-        axes[0].scatter(sub["backlog_peak"], sub["rss_delta_mb"], label=s, color=COLORS[s])
+        axes[0].scatter(sub["backlog_peak"], sub["rss_delta_mb"], label=s, color=COLORS.get(s))
     axes[0].set_xlabel("Birikim tepesi (mesaj)")
     axes[0].set_ylabel("RSS artisi (MB)")
     axes[0].set_title("Bellek artisi - birikim")
@@ -238,11 +255,12 @@ def fig_e2e(agg, d: Path):
     a["lbl"] = a["scenario"] + "\n" + a["rate"].astype(str) + "/s, " + a["outage_s"].astype(str) + "s"
     labels = list(dict.fromkeys(a.sort_values(["scenario", "rate", "outage_s"])["lbl"]))
     fig, ax = plt.subplots(figsize=(max(7, 0.9 * len(labels) + 2), 4.5))
-    w = 0.38
-    for i, s in enumerate(["ram", "sqlite"]):
+    strats = strategies_in(a)
+    w, offs = _offsets(len(strats))
+    for s, off in zip(strats, offs):
         sub = a[a["strategy"] == s].set_index("lbl").reindex(labels)
-        ax.bar(np.arange(len(labels)) + (i - 0.5) * w, sub["e2e_ms_p95_mean"], w,
-               yerr=_err(sub, "e2e_ms_p95").values, capsize=3, label=s, color=COLORS[s])
+        ax.bar(np.arange(len(labels)) + off, sub["e2e_ms_p95_mean"], w,
+               yerr=_err(sub, "e2e_ms_p95").values, capsize=3, label=s, color=COLORS.get(s))
     ax.set_xticks(np.arange(len(labels)))
     ax.set_xticklabels(labels, fontsize=8)
     ax.set_ylabel("Uctan uca gecikme p95 (ms)")
@@ -295,7 +313,7 @@ def hypotheses(df: pd.DataFrame) -> list[str]:
     # H1
     parts = []
     for sc in ["outage", "crash"]:
-        for s in ["ram", "sqlite"]:
+        for s in [x for x in strategies_in(df) if x != "direct"]:
             v = _mean(df, "delivery_rate", scenario=sc, strategy=s)
             parts.append(f"{sc}/{s}: {_fmt(v * 100, 4)}%")
     L.append("**H1** (kesintide ikisi ~%100, cokmede SQLite ustun) - ortalama teslim orani: " + "; ".join(parts))
@@ -306,7 +324,7 @@ def hypotheses(df: pd.DataFrame) -> list[str]:
              f"(sqlite/ram = {_fmt(q / r if r else float('nan'))}); p99: ram={_fmt(r9)} us, sqlite={_fmt(q9)} us")
     # H3
     parts = []
-    for s in ["ram", "sqlite"]:
+    for s in [x for x in strategies_in(df) if x != "direct"]:
         sub = df[(df["strategy"] == s) & (df["scenario"] == "outage")][["backlog_peak", "drain_s"]].dropna()
         corr = float(np.corrcoef(sub["backlog_peak"], sub["drain_s"])[0, 1]) if len(sub) > 2 and sub["backlog_peak"].std() > 0 and sub["drain_s"].std() > 0 else float("nan")
         parts.append(f"{s}: ort. drain={_fmt(_mean(df, 'drain_s', strategy=s, scenario='outage'))} sn, "
@@ -314,7 +332,7 @@ def hypotheses(df: pd.DataFrame) -> list[str]:
     L.append("**H3** (drain birikimle dogrusal, SQLite biraz yavas) - outage senaryosu: " + "; ".join(parts))
     # H4
     parts = []
-    for s in ["ram", "sqlite"]:
+    for s in strategies_in(df):
         parts.append(f"{s}: RSS artisi={_fmt(_mean(df, 'rss_delta_mb', strategy=s))} MB, "
                      f"birikim tepesi={_fmt(_mean(df, 'backlog_peak', strategy=s))}, "
                      f"disk tepesi={_fmt(_mean(df, 'disk_peak_mb', strategy=s))} MB")
@@ -329,6 +347,26 @@ def hypotheses(df: pd.DataFrame) -> list[str]:
                          f"ort. kayip={_fmt(sub['lost'].mean())}")
     L.append("**H5** (kapasite asiminda en eski dusurulur) - capacity senaryosu: "
              + ("; ".join(parts) if parts else "veri yok"))
+    # H6: direct baseline
+    d = df[df["strategy"] == "direct"]
+    if len(d):
+        parts = []
+        for sc in ["outage", "crash"]:
+            sub = d[d["scenario"] == sc]
+            if not len(sub):
+                continue
+            buffered = df[(df["strategy"] != "direct") & (df["scenario"] == sc)]
+            per = ", ".join(f"{s}={_fmt(_mean(buffered, 'delivery_rate', strategy=s) * 100, 4)}%"
+                            for s in strategies_in(buffered))
+            parts.append(f"{sc}: direct teslim={_fmt(sub['delivery_rate'].mean() * 100, 4)}% "
+                         f"(beklenen 1-kesinti payi={_fmt((1 - sub['outage_frac'].mean()) * 100, 4)}%), "
+                         f"ort. kayip={_fmt(sub['lost'].mean())} mesaj; tamponlu: {per}")
+        byo = d[d["scenario"] == "outage"].groupby("outage_s")["delivery_rate"].mean()
+        if len(byo):
+            parts.append("kesinti suresine gore direct teslim: "
+                         + ", ".join(f"{o:g}s={_fmt(v * 100, 4)}%" for o, v in byo.items()))
+        L.append("**H6** (tamponsuz iletimde kayip kesinti suresiyle orantili; tampon bu kaybi onler) - "
+                 + "; ".join(parts))
     return L
 
 
