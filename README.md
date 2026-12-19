@@ -41,6 +41,8 @@ start results/full/dashboard.html
 
 Başka bir profilin sonuçları için: `python -m edgebuf.static_dashboard --results results/quick`. Sayfanın üstündeki senaryo, üretim hızı ve kesinti süresi seçimleri tüm kartları günceller. "Tampon olmasaydı" kartı direct ile RAM/SQLite'ın teslim oranını ve tamponun kurtardığı mesaj sayısını gösterir. "Metriğin üretim hızıyla değişimi" grafiğinde metrik ayrıca seçilir. Noktaların ve çubukların üzerine gelince ayrıntı görünür. Direct'te tampon olmadığı için yazma, iletme ve disk metrikleri "—" olarak gösterilir.
 
+Panonun açık ve koyu teması var; renkler sunumla aynı (krem ve lacivert slaytlar). Sağ üstteki düğme temayı değiştirir ve seçim tarayıcıda hatırlanır. İlk açılışta sistem tercihi kullanılır. Adresin sonuna `?theme=light` ya da `?theme=dark` eklenerek tema sabitlenebilir; sunuma gömerken işe yarar.
+
 ### Yayımlanmış sürümler
 
 Not: Aşağıdaki claude.ai sürümleri direct eklenmeden önceki veriyi gösterir; güncel karşılaştırma için yerel panoyu kullanın.

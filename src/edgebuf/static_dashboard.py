@@ -73,31 +73,45 @@ TEMPLATE = r"""<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Edge buffering sonuçları: RAM vs SQLite vs direct</title>
-<meta name="claude:search" content="IoT edge gateway için RAM ve SQLite tamponlama stratejilerini, tamponsuz doğrudan (direct) iletimle birlikte karşılaştıran deneyin sonuç panosu. Senaryo, üretim hızı ve kesinti süresi seçilerek teslim oranı, yazma gecikmesi, iletme süresi ve bellek kullanımı karşılaştırılır. Koyu zeminli, grafik ve tablolardan oluşan bir veri panosu.">
+<meta name="claude:search" content="IoT edge gateway için RAM ve SQLite tamponlama stratejilerini, tamponsuz doğrudan (direct) iletimle birlikte karşılaştıran deneyin sonuç panosu. Senaryo, üretim hızı ve kesinti süresi seçilerek teslim oranı, yazma gecikmesi, iletme süresi ve bellek kullanımı karşılaştırılır. Açık ve koyu temalı (sunumla aynı renkler), grafik ve tablolardan oluşan bir veri panosu.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;600&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;600&family=Inter:wght@400;600&display=swap">
+<script>
+// Tema: ?theme=light|dark > kayıtlı seçim > sistem tercihi. Boyamadan önce uygulanır (titreme olmaz).
+(() => {
+  let t = new URLSearchParams(location.search).get('theme');
+  if (t !== 'light' && t !== 'dark') { try { t = localStorage.getItem('edgebuf-theme'); } catch (e) { t = null; } }
+  if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  document.documentElement.dataset.theme = t;
+})();
+</script>
 <style>
-:root{color-scheme:dark;--bg:#1a0f1f;--panel:#24172b;--line:#3a2a42;--ink:#fbf6fc;--mute:#c9b8d1;--ram:#7fb3e8;--sql:#f2a65a;--dir:#a99bb5;--rose:#ff8fa3;--dusk:#8f7aa8}
+/* Renkler sunumla (deck.css) aynı: koyu = lacivert slayt, açık = krem slayt */
+:root,:root[data-theme=dark]{color-scheme:dark;--bg:#14213D;--panel:#1D2C4D;--line:#2E4068;--ink:#F6F5F1;--mute:#C9D4E3;--ram:#7FB3E8;--sql:#F2A65A;--dir:#A3AEC2;--focus:#F2A65A;--tip:#0E1830}
+:root[data-theme=light]{color-scheme:light;--bg:#F6F5F1;--panel:#FDFCF9;--line:#E2DFD6;--ink:#14213D;--mute:#4A5568;--ram:#1F6FB4;--sql:#B85E08;--dir:#6B7280;--focus:#1F6FB4;--tip:#FFFFFF}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 main{max-width:1240px;margin:0 auto;padding:32px 20px 48px}
-h1{font:300 clamp(32px,5vw,52px)/1.05 'Inter Tight',Inter,sans-serif;margin:0 0 16px;max-width:22ch}
-h2{font:600 20px/1.2 'Inter Tight',Inter,sans-serif;margin:0 0 4px}
+h1{font:300 clamp(32px,5vw,52px)/1.05 Rubik,Inter,sans-serif;margin:0 0 16px;max-width:22ch}
+h2{font:600 20px/1.2 Rubik,Inter,sans-serif;margin:0 0 4px}
+.top{display:flex;justify-content:flex-end;margin-bottom:8px}
+.theme-btn{font:600 14px Inter,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 16px;min-height:40px;cursor:pointer}
+.theme-btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 p{margin:0}
 .sub{color:var(--mute);font-size:14px}
 .lede{color:var(--mute);max-width:68ch;margin-bottom:28px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:28px}
 .kpi{border-top:2px solid var(--line);padding-top:10px}
-.kpi b{display:block;font:300 44px/1 'Inter Tight',Inter,sans-serif;margin-bottom:6px}
+.kpi b{display:block;font:300 44px/1 Rubik,Inter,sans-serif;margin-bottom:6px}
 .ram{color:var(--ram)}.sql{color:var(--sql)}.dir{color:var(--dir)}
 .controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:20px;position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:2}
 label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
 select{font:16px Inter,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px}
-select:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+select:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .legend{display:flex;gap:16px;font-size:14px;color:var(--mute);margin-left:auto}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:16px}
-.card{background:var(--panel);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:12px}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 th:first-child,td:first-child{text-align:left;white-space:normal}
@@ -114,7 +128,7 @@ svg .lbl{fill:var(--ink);font-weight:600}
 .scroll{overflow-x:auto}
 .gain{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
 .gain .save{color:var(--ink);font-weight:600;font-size:14px;margin-top:6px}
-.tip{position:fixed;pointer-events:none;background:#0e0812;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;white-space:pre;z-index:5}
+.tip{position:fixed;pointer-events:none;background:var(--tip);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;white-space:pre;z-index:5}
 footer{margin-top:28px;color:var(--mute);font-size:13px}
 details{margin-top:12px}
 @media(max-width:600px){table{font-size:13px}.legend{margin-left:0}}
@@ -122,6 +136,7 @@ details{margin-top:12px}
 </head>
 <body>
 <main>
+<div class="top"><button type="button" class="theme-btn" id="theme-btn" aria-pressed="false">Açık tema</button></div>
 <h1>Gateway çökünce RAM tamponu verinin <span id="h-loss">—</span> kadarını kaybediyor; SQLite hiçbirini</h1>
 <p class="lede">IoT gateway'inin merkeze bağlantısı koptuğunda sensör verisi ya bellekte (RAM) ya da diskte (SQLite) bekletildi; karşılaştırma için tamponsuz doğrudan iletim (direct) de ölçüldü. <span id="h-runs">—</span> kontrollü koşunun sonuçları: güvenlik SQLite'ta, hız RAM'de; tampon olmadan kesintide üretilen veri kayboluyor.</p>
 <div class="kpis" id="kpis"></div>
@@ -282,6 +297,20 @@ for (const id of ['scenario', 'rate', 'outage', 'metric']) {
   const el = $(id);
   el.addEventListener('change', () => { S[id] = id === 'scenario' || id === 'metric' ? el.value : +el.value; draw(); });
 }
+const themeBtn = $('theme-btn');
+const syncTheme = () => {
+  const light = document.documentElement.dataset.theme === 'light';
+  themeBtn.textContent = light ? 'Koyu tema' : 'Açık tema';
+  themeBtn.setAttribute('aria-pressed', String(light));
+  themeBtn.setAttribute('aria-label', light ? 'Koyu temaya geç' : 'Açık temaya geç');
+};
+themeBtn.addEventListener('click', () => {
+  const t = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem('edgebuf-theme', t); } catch (e) { /* dosyadan açılınca kayıt engellenebilir */ }
+  syncTheme();
+});
+syncTheme();
 header();
 draw();
 const ro = new ResizeObserver(() => { trend(); mem(); });
