@@ -59,7 +59,7 @@ Düzenek aynı koşulları otomatik olarak tekrar tekrar üretir, ölçer, grafi
 | `src/edgebuf/analysis.py` | 413 | Metrikler, istatistik, grafikler, RESULTS.md |
 | `src/edgebuf/video.py` | – | Test verisinden sonuç videosu |
 | `src/edgebuf/appvideo.py` | – | Terminal oturumu kaydı → uygulama videosu |
-| `tests/` | – | 20 test (broker/netem, tamponlar, analiz, video, uygulama videosu) |
+| `tests/` | – | 25 test (broker/netem, tamponlar, direct gateway, analiz, video, uygulama videosu, ekran kaydı) |
 
 ## 5. Kullanım
 
