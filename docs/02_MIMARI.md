@@ -64,7 +64,7 @@ Bağımlılıklar: Python 3.13, `paho-mqtt 2.x`, `psutil`, `pandas`, `matplotlib
 - `class SensorFleet(n_sensors, total_rate, on_message, instance, payload_bytes)`: her sensör bir thread; mesajlar `common.make_message(...)` ile oluşturulur. `start()`, `stop()`. Zamanlama sapmayı biriktirmeyen (deadline tabanlı) olmalı.
 - `gateway.py` CLI:
   ```
-  python -m edgebuf.gateway --strategy ram|sqlite --rate 200 --sensors 10 --payload 200
+  python -m edgebuf.gateway --strategy ram|sqlite|direct --rate 200 --sensors 10 --payload 200
        --broker-port 18831 --run-dir results/raw/<id> --instance 0 --max-messages 0
        --sqlite-sync NORMAL --duration <sn, üretim süresi> --drain-timeout 120
   ```
@@ -73,6 +73,7 @@ Bağımlılıklar: Python 3.13, `paho-mqtt 2.x`, `psutil`, `pandas`, `matplotlib
   - `produced.csv` (her satır anında flush): `PRODUCED_COLS`.
   - `gw_stats.csv` her 0.5 sn: `GW_STATS_COLS` (psutil ile kendi RSS'i).
   - `SIGTERM/kill` ile ölmesi normaldir (crash senaryosu).
+  - `direct` (baseline): tampon ve sender thread'i yok. Sensör callback'i bağlıyken mesaja `t_send` ekleyip doğrudan QoS1 publish eder; bağlı değilken mesajı düşürür (`dropped`). Paho kuyruğu yine kullanılmaz. `put_us` gönderilen mesajda publish çağrısının süresi, düşen mesajda boştur. `buf_len`/`buf_bytes` hep 0. Üretim bitince yoldaki PUBACK'ler en çok 5 sn beklenir.
 
 ### 3.5 `collector.py` (İP4)
 - CLI: `python -m edgebuf.collector --broker-port 18830 --out results/raw/<id>/received.csv`
@@ -82,7 +83,8 @@ Bağımlılıklar: Python 3.13, `paho-mqtt 2.x`, `psutil`, `pandas`, `matplotlib
 - `python -m edgebuf.runner --profile quick [--only-strategy ram] [--reps N]`
 - Her koşu: run_id = `{scenario}_{strategy}_r{rate}_o{outage}_rep{k}` → broker + netem (runner sürecinde thread), collector + gateway (subprocess) → zaman çizelgesi (`01 §4`) → `meta.json` (`META_KEYS`) yazar.
 - crash: `t_down + D/2`'de gateway `kill()`, hemen `--instance 1` ile aynı run-dir ve tamponla yeniden başlatılır (kalan süre ile).
-- capacity: `--max-messages = capacity_ratio × (rate × outage)`.
+- capacity: `--max-messages = capacity_ratio × (rate × outage)`. `direct` stratejisi bu senaryoda atlanır.
+- Yalnız bir strateji eklemek için mevcut `raw` klasörüne yazılır, ör. `--profile full --only-strategy direct`; analiz klasördeki tüm koşuları birlikte işler.
 
 ### 3.7 `analysis.py` (İP4)
 - `python -m edgebuf.analysis [--raw results/raw] [--out results]`
@@ -120,5 +122,6 @@ Bağımlılıklar: Python 3.13, `paho-mqtt 2.x`, `psutil`, `pandas`, `matplotlib
 | rss_peak_mb, rss_delta_mb | RSS max ve (max − warmup ortalaması) |
 | disk_peak_mb | SQLite için `buf_bytes` max |
 | achieved_rate | üretilen / üretim süresi |
+| outage_frac | (`t_up` − `t_down`) / (`t_prod_end` − `t_start`); direct için beklenen teslim ≈ 1 − outage_frac |
 
 **Ölçüm notu:** Gateway mesajı önce tampona yazar, sonra `produced.csv`'ye kaydeder. Çökme anı bu iki adımın arasına denk gelirse, SQLite'ta korunmuş ama `produced.csv`'de olmayan 1 mesaj görülebilir (`received_unique` > `produced`). Teslim oranı kesişim üzerinden hesaplandığı için sonuç etkilenmez.

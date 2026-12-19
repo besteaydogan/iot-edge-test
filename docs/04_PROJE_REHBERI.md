@@ -92,7 +92,8 @@ Yeni bir deney profili eklemek için `config/experiments.json` içine `profiles`
 
 ## 7. Sonraki Adımlar
 
-- ✅ `full` profili çalıştırıldı (162 koşu, ≈2,4 saat), `03` bu verilerle yazıldı. Video son sahnede GA'lı tam sonuçları gösteriyor.
+- ✅ `full` profili çalıştırıldı (162 koşu, ≈2,4 saat), `03` bu verilerle yazıldı.
+- ✅ Kontrol grubu `direct` (tamponsuz) eklendi: `--profile full --only-strategy direct` ile 54 koşu (≈48 dk) aynı `raw` klasörüne yazıldı; analiz ve pano 216 koşuyla yeniden üretildi. Video son sahnede GA'lı tam sonuçları gösteriyor.
 - Drain süresi GA'larını daraltmak için 500 msg/s koşularında tekrar sayısını artırmak.
 - Gelecek çalışmalar ayrıntılı olarak `06_GELECEK_CALISMALAR.md` dosyasında planlandı; ana iş paketi GÇ1 hibrit tampon.
 - Paket kaybı/jitter emülasyonu (NetEm'e gecikme ekleme).

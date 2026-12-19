@@ -1,6 +1,6 @@
 # edgebuf — Kesintili Ağlarda Edge Buffering (RAM vs SQLite) Karşılaştırması
 
-IoT sensör verisinin, Edge Gateway → merkez bağlantısı kesildiğinde **RAM** ya da **SQLite** tamponunda saklanıp bağlantı dönünce iletilmesini kontrollü deneylerle karşılaştıran test düzeneği.
+IoT sensör verisinin, Edge Gateway → merkez bağlantısı kesildiğinde **RAM** ya da **SQLite** tamponunda saklanıp bağlantı dönünce iletilmesini kontrollü deneylerle karşılaştıran test düzeneği. Tamponlamanın kazancını göstermek için tamponsuz **doğrudan iletim (direct)** de kontrol grubu (baseline) olarak ölçülür: mesaj üretildiği anda gönderilir, bağlantı yoksa düşürülür.
 
 ## Hızlı Başlangıç (Windows / PowerShell)
 
@@ -27,6 +27,23 @@ $env:PYTHONPATH="src"; python -m edgebuf.video --results results/demo --agg resu
 Makale için tam deney: `--profile full` (uzun sürer; profiller `config/experiments.json`).
 
 ## Etkileşimli Sonuç Panosu
+
+### Yerelde çalıştırıp inceleme
+
+Pano, verisi içine gömülü tek bir HTML dosyasıdır; sunucu veya oturum gerekmez. Deney sonuçlarından (`results/full/summary.csv`) üretilir:
+
+```powershell
+$env:PYTHONPATH="src"; python -m edgebuf.static_dashboard
+```
+```powershell
+start results/full/dashboard.html
+```
+
+Başka bir profilin sonuçları için: `python -m edgebuf.static_dashboard --results results/quick`. Sayfanın üstündeki senaryo, üretim hızı ve kesinti süresi seçimleri tüm kartları günceller. "Tampon olmasaydı" kartı direct ile RAM/SQLite'ın teslim oranını ve tamponun kurtardığı mesaj sayısını gösterir. "Metriğin üretim hızıyla değişimi" grafiğinde metrik ayrıca seçilir. Noktaların ve çubukların üzerine gelince ayrıntı görünür. Direct'te tampon olmadığı için yazma, iletme ve disk metrikleri "—" olarak gösterilir.
+
+### Yayımlanmış sürümler
+
+Not: Aşağıdaki claude.ai sürümleri direct eklenmeden önceki veriyi gösterir; güncel karşılaştırma için yerel panoyu kullanın.
 
 162 koşuluk tam deneyin sonuçları: senaryo, hız, kesinti süresi ve metrik seçilerek karşılaştırılabilir. Pano şu an yalnızca size açık (paylaşım claude.ai üzerinden).
 https://claude.ai/artifact/Ru6BFybtcim5ScVFAS51VA

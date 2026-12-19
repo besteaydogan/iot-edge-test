@@ -4,7 +4,7 @@
 
 ## 1. Konumlandırma
 
-Bu çalışma yeni bir yöntem önermez; literatürde bilinen **store-and-forward** (sakla-ilet) yaklaşımının iki yaygın uygulamasını — **bellek içi (RAM) kuyruk** ve **disk tabanlı (SQLite) kuyruk** — *kontrollü, tekrarlanabilir ve ölçülebilir* bir deney düzeneğinde karşılaştırır. Katkı, sistematik deney tasarımı ve açık ölçüm metodolojisidir.
+Bu çalışma yeni bir yöntem önermez; literatürde bilinen **store-and-forward** (sakla-ilet) yaklaşımının iki yaygın uygulamasını — **bellek içi (RAM) kuyruk** ve **disk tabanlı (SQLite) kuyruk** — *kontrollü, tekrarlanabilir ve ölçülebilir* bir deney düzeneğinde karşılaştırır. Tamponlamanın kazancını görünür kılmak için bu iki strateji, tamponsuz **doğrudan iletim (direct)** ile bir kontrol grubu (baseline) olarak da karşılaştırılır. Katkı, sistematik deney tasarımı ve açık ölçüm metodolojisidir.
 
 Literatür taramasında kullanılabilecek anahtar kelimeler: *store-and-forward IoT gateway*, *MQTT QoS reliability intermittent connectivity*, *edge buffering persistent queue*, *delay tolerant networking IoT*, *SQLite WAL embedded performance*. Temel referanslar: MQTT v3.1.1 OASIS Standardı (QoS 0/1/2 semantiği), SQLite WAL dokümantasyonu.
 
@@ -17,11 +17,12 @@ Literatür taramasında kullanılabilecek anahtar kelimeler: *store-and-forward 
 | AS3 | Bağlantı geri geldiğinde biriken veri ne kadar sürede iletilir (drain time)? | H3: Drain süresi birikmiş mesaj sayısıyla doğrusal artar; SQLite okuma/silme maliyeti nedeniyle biraz daha yavaştır. |
 | AS4 | Kaynak tüketimi nasıl değişir? | H4: RAM stratejisinde süreç belleği (RSS) birikimle doğrusal artar; SQLite'ta RSS sabit kalır, disk kullanımı artar. |
 | AS5 | Sınırlı kapasitede davranış nasıldır? | H5: Kapasite aşıldığında her iki strateji de en eski veriyi düşürür; kayıp oranı kapasite/birikim oranıyla belirlenir. |
+| AS6 | Tamponlama olmasaydı ne kaybedilirdi? | H6: Tamponsuz doğrudan iletimde kesinti boyunca üretilen veri kaybolur; teslim oranı ≈ 1 − kesinti süresi / üretim süresi olur ve üretim hızından bağımsızdır. Tamponlama (RAM/SQLite) bu kaybı ağ kesintisinde sıfıra indirir. |
 
 ## 3. Değişkenler
 
 **Bağımsız değişkenler**
-- Strateji: `ram`, `sqlite`
+- Strateji: `ram`, `sqlite`, `direct` (tamponsuz baseline: mesaj üretildiği anda QoS1 ile gönderilir, bağlantı yoksa düşürülür; tamponu olmadığı için `capacity` senaryosunda koşulmaz)
 - Veri üretim hızı (toplam mesaj/sn): ör. 50, 200, 500
 - Kesinti süresi (sn): ör. 10, 30, 60
 - Senaryo: `outage` (yalnız ağ kesintisi), `crash` (kesinti sırasında gateway çökmesi + yeniden başlama), `capacity` (sınırlı tampon kapasitesi)
