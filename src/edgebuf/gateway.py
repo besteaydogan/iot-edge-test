@@ -17,6 +17,33 @@ from .common import (GW_STATS_COLS, HOST, MAX_INFLIGHT, PRODUCED_COLS, QOS,
 from .sensors import SensorFleet
 
 ACK_TIMEOUT_S = 5.0
+DIRECT_FLUSH_S = 5.0
+
+
+class DirectSink:
+    """'direct' stratejisi (baseline): uygulama tamponu yok.
+
+    Mesaj üretildiği anda QoS1 ile gönderilir; bağlantı yoksa düşürülür (dropped).
+    Paho'nun kendi kuyruğu da kullanılmaz: bağlı değilken publish çağrılmaz.
+    Buffer arayüzünün gateway'in istatistik ve kapanışta kullandığı kısmını sağlar.
+    """
+
+    def __init__(self):
+        self.dropped = 0
+        self._lock = threading.Lock()
+
+    def drop(self) -> None:
+        with self._lock:
+            self.dropped += 1
+
+    def __len__(self) -> int:
+        return 0
+
+    def size_bytes(self) -> int:
+        return 0
+
+    def close(self) -> None:
+        pass
 
 
 def _open_csv(path: Path, cols):
@@ -31,7 +58,7 @@ def _open_csv(path: Path, cols):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="edgebuf.gateway")
-    ap.add_argument("--strategy", choices=["ram", "sqlite"], required=True)
+    ap.add_argument("--strategy", choices=["ram", "sqlite", "direct"], required=True)
     ap.add_argument("--rate", type=float, default=200)
     ap.add_argument("--sensors", type=int, default=10)
     ap.add_argument("--payload", type=int, default=200)
@@ -46,8 +73,10 @@ def main(argv=None):
 
     run_dir = Path(a.run_dir)
     run_dir.mkdir(parents=True, exist_ok=True)
-    buf = make_buffer(a.strategy, path=run_dir / "buffer.db", max_messages=a.max_messages,
-                      synchronous=a.sqlite_sync)
+    direct = a.strategy == "direct"
+    buf = DirectSink() if direct else make_buffer(
+        a.strategy, path=run_dir / "buffer.db", max_messages=a.max_messages,
+        synchronous=a.sqlite_sync)
 
     # --- MQTT
     state = {"connected": False, "sent": 0, "acked": 0}
@@ -67,6 +96,9 @@ def main(argv=None):
             mid_cv.notify_all()
 
     def on_publish(c, u, mid, rc=None, props=None):
+        if direct:
+            state["acked"] += 1
+            return
         with mid_cv:
             acked_mids.add(mid)
             mid_cv.notify_all()
@@ -83,8 +115,21 @@ def main(argv=None):
 
     def on_message(msg):
         t0 = time.perf_counter()
-        buf.put(msg)
-        us = int((time.perf_counter() - t0) * 1e6)
+        if direct:
+            us = ""  # düşen mesajın yazma maliyeti yok: put_us boş kalır
+            if state["connected"]:
+                msg["t_send"] = now()
+                info = cli.publish(topic_for(msg["sensor"]), encode(msg), qos=QOS)
+                if info.rc == mqtt.MQTT_ERR_SUCCESS:
+                    state["sent"] += 1
+                    us = int((time.perf_counter() - t0) * 1e6)
+                else:
+                    buf.drop()
+            else:
+                buf.drop()
+        else:
+            buf.put(msg)
+            us = int((time.perf_counter() - t0) * 1e6)
         with plock:
             pw.writerow([msg["id"], msg["sensor"], msg["inst"], msg["seq"],
                          f"{msg['t_gen']:.6f}", us])
@@ -149,7 +194,8 @@ def main(argv=None):
         while not stop_all.wait(STATS_INTERVAL_S):
             write_stats()
 
-    threading.Thread(target=sender, daemon=True).start()
+    if not direct:
+        threading.Thread(target=sender, daemon=True).start()
     threading.Thread(target=stats, daemon=True).start()
 
     fleet = SensorFleet(a.sensors, a.rate, on_message, a.instance, a.payload)
@@ -159,6 +205,10 @@ def main(argv=None):
     t_end = time.monotonic() + a.drain_timeout
     while len(buf) > 0 and time.monotonic() < t_end:
         time.sleep(0.1)
+    if direct:  # yoldaki (PUBACK bekleyen) mesajların onayını kısa süre bekle
+        t_flush = time.monotonic() + min(DIRECT_FLUSH_S, a.drain_timeout)
+        while state["connected"] and state["acked"] < state["sent"] and time.monotonic() < t_flush:
+            time.sleep(0.05)
     stop_all.set()
     time.sleep(0.05)
     write_stats()

@@ -175,8 +175,9 @@ def main(argv=None) -> int:
     scenarios = [args.only_scenario] if args.only_scenario else prof["scenarios"]
     reps = args.reps or prof["repetitions"]
 
-    combos = list(itertools.product(range(1, reps + 1), scenarios, prof["rates"],
-                                    prof["outages_s"], strategies))
+    combos = [c for c in itertools.product(range(1, reps + 1), scenarios, prof["rates"],
+                                           prof["outages_s"], strategies)
+              if not (c[1] == "capacity" and c[4] == "direct")]  # direct'in tamponu yok
     total = len(combos)
     t_all = time.time()
     for i, (rep, sc, rate, outage, st) in enumerate(combos, 1):
