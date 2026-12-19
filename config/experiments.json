@@ -1,0 +1,94 @@
+{
+  "defaults": {
+    "sensors": 10,
+    "payload": 200,
+    "warmup_s": 5,
+    "recovery_s": 10,
+    "cooldown_s": 3,
+    "drain_timeout_s": 120,
+    "capacity_ratio": 0.5,
+    "sqlite_sync": "NORMAL"
+  },
+  "profiles": {
+    "smoke": {
+      "strategies": [
+        "ram",
+        "sqlite"
+      ],
+      "rates": [
+        50
+      ],
+      "outages_s": [
+        3
+      ],
+      "scenarios": [
+        "outage"
+      ],
+      "repetitions": 1,
+      "warmup_s": 2,
+      "recovery_s": 3
+    },
+    "quick": {
+      "strategies": [
+        "ram",
+        "sqlite"
+      ],
+      "rates": [
+        50,
+        300
+      ],
+      "outages_s": [
+        10
+      ],
+      "scenarios": [
+        "outage",
+        "crash",
+        "capacity"
+      ],
+      "repetitions": 1,
+      "warmup_s": 3,
+      "recovery_s": 5
+    },
+    "full": {
+      "strategies": [
+        "ram",
+        "sqlite"
+      ],
+      "rates": [
+        50,
+        200,
+        500
+      ],
+      "outages_s": [
+        10,
+        30,
+        60
+      ],
+      "scenarios": [
+        "outage",
+        "crash",
+        "capacity"
+      ],
+      "repetitions": 3
+    },
+    "demo": {
+      "strategies": [
+        "ram",
+        "sqlite"
+      ],
+      "rates": [
+        200
+      ],
+      "outages_s": [
+        20
+      ],
+      "scenarios": [
+        "outage",
+        "crash"
+      ],
+      "repetitions": 1,
+      "warmup_s": 5,
+      "recovery_s": 10
+    }
+  }
+}
