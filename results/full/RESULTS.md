@@ -1,6 +1,6 @@
 # Sonuclar (otomatik uretildi)
 
-Toplam kosu sayisi: **162**; kosulan senaryolar: capacity, crash, outage; stratejiler: ram, sqlite.
+Toplam kosu sayisi: **216**; kosulan senaryolar: capacity, crash, outage; stratejiler: direct, ram, sqlite.
 
 ## Toplulastirilmis temel metrikler (ortalama ± %95 GA)
 
@@ -24,6 +24,15 @@ Toplam kosu sayisi: **162**; kosulan senaryolar: capacity, crash, outage; strate
 | capacity | sqlite | 500 | 10 | 3 | 0.7759 ± 0.0024 | 2801 ± 29 | 0 ± 0 | 1.26e+03 ± 1.1e+03 | 1.01e+04 ± 2.7e+03 | 0.925 ± 0.052 | 229 ± 52 | 2500 ± 0 | 0.886 ± 0.28 | 4.45 ± 0.015 |
 | capacity | sqlite | 500 | 30 | 3 | 0.6478 ± 0.007 | 7925 ± 1.6e+02 | 0 ± 0 | 1.23e+03 ± 1.3e+03 | 1.23e+04 ± 2.4e+03 | 2 ± 0.33 | 1.31e+03 ± 3.6e+02 | 7500 ± 0 | 2.08 ± 0.025 | 5.42 ± 0.015 |
 | capacity | sqlite | 500 | 60 | 3 | 0.5941 ± 0.0081 | 1.522e+04 ± 3e+02 | 0.3333 ± 1.4 | 1.44e+03 ± 1.2e+03 | 1.34e+04 ± 2.5e+03 | 2.7 ± 0.7 | 2.01e+03 ± 6.9e+02 | 1.5e+04 ± 0 | 2.54 ± 0.18 | 6.9 ± 0.0056 |
+| crash | direct | 50 | 10 | 3 | 0.5741 ± 0.0022 | 527.7 ± 3.8 | 0 ± 0 | 140 ± 8.7 | 476 ± 1.1e+02 | 0 ± 0 | 1.07 ± 0.077 | 0 ± 0 | 0.105 ± 0.23 | - |
+| crash | direct | 50 | 30 | 3 | 0.3126 ± 0.002 | 1539 ± 3.8 | 0 ± 0 | 137 ± 4.7 | 475 ± 1.2e+02 | 0 ± 0 | 1.01 ± 0.18 | 0 ± 0 | 0.0221 ± 0.073 | - |
+| crash | direct | 50 | 60 | 3 | 0.1983 ± 0.00046 | 2997 ± 2.9 | 0 ± 0 | 134 ± 4.3 | 491 ± 1.5e+02 | 0 ± 0 | 1.01 ± 0.08 | 0 ± 0 | 0.043 ± 0.15 | - |
+| crash | direct | 200 | 10 | 3 | 0.574 ± 0.0038 | 2111 ± 15 | 0 ± 0 | 256 ± 13 | 805 ± 1.6e+02 | 0 ± 0 | 1.27 ± 0.0078 | 0 ± 0 | 0.199 ± 0.4 | - |
+| crash | direct | 200 | 30 | 3 | 0.3134 ± 0.0032 | 6149 ± 28 | 0 ± 0 | 249 ± 14 | 808 ± 1.8e+02 | 0 ± 0 | 1.25 ± 0.076 | 0 ± 0 | 0.00651 ± 0.011 | - |
+| crash | direct | 200 | 60 | 3 | 0.1988 ± 0.0028 | 1.198e+04 ± 30 | 0 ± 0 | 262 ± 13 | 822 ± 98 | 0 ± 0 | 1.26 ± 0.059 | 0 ± 0 | 0.114 ± 0.26 | - |
+| crash | direct | 500 | 10 | 3 | 0.5748 ± 0.0019 | 5266 ± 36 | 0 ± 0 | 602 ± 76 | 1.7e+03 ± 4.5e+02 | 0 ± 0 | 2.07 ± 0.14 | 0 ± 0 | 0.00883 ± 0.0093 | - |
+| crash | direct | 500 | 30 | 3 | 0.3148 ± 0.002 | 1.534e+04 ± 52 | 0 ± 0 | 590 ± 82 | 1.56e+03 ± 1.3e+02 | 0 ± 0 | 2.02 ± 0.16 | 0 ± 0 | 0.0761 ± 0.27 | - |
+| crash | direct | 500 | 60 | 3 | 0.1985 ± 0.00048 | 2.996e+04 ± 20 | 0 ± 0 | 593 ± 29 | 1.65e+03 ± 2.9e+02 | 0 ± 0 | 2.06 ± 0.34 | 0 ± 0 | 0.0616 ± 0.17 | - |
 | crash | ram | 50 | 10 | 3 | 0.7981 ± 0.00046 | 250.3 ± 1.4 | 0 ± 0 | 32.3 ± 33 | 86.7 ± 39 | 0.788 ± 0.031 | 40.2 ± 31 | 256 ± 2.5 | 0.544 ± 0.5 | - |
 | crash | ram | 50 | 30 | 3 | 0.6651 ± 0.00021 | 750.3 ± 1.4 | 0 ± 0 | 40.3 ± 5.2 | 98.4 ± 15 | 1.03 ± 0.093 | 264 ± 92 | 772 ± 28 | 0.74 ± 0.44 | - |
 | crash | ram | 50 | 60 | 3 | 0.5989 ± 0.0002 | 1501 ± 1.4 | 0 ± 0 | 36.7 ± 27 | 98.3 ± 11 | 0.359 ± 0.099 | 6.94 ± 0.92 | 1487 ± 16 | 0.902 ± 0.036 | - |
@@ -42,6 +51,15 @@ Toplam kosu sayisi: **162**; kosulan senaryolar: capacity, crash, outage; strate
 | crash | sqlite | 500 | 10 | 3 | 1 ± 0 | 0 ± 0 | 0.6667 ± 2.9 | 1.49e+03 ± 5.7e+02 | 8.24e+03 ± 3.7e+03 | 1.2 ± 0.051 | 491 ± 39 | 5046 ± 12 | 1.38 ± 0.49 | 4.99 ± 0.02 |
 | crash | sqlite | 500 | 30 | 3 | 1 ± 0 | 0 ± 0 | 0 ± 0 | 1.64e+03 ± 4.3e+02 | 9.87e+03 ± 6.1e+03 | 2.95 ± 1.5 | 2.25e+03 ± 1.5e+03 | 1.516e+04 ± 27 | 2.54 ± 0.62 | 6.97 ± 0.028 |
 | crash | sqlite | 500 | 60 | 3 | 1 ± 0 | 0 ± 0 | 0 ± 0 | 1.5e+03 ± 9.6e+02 | 9.28e+03 ± 1.9e+03 | 4.5 ± 3.5 | 3.81e+03 ± 3.5e+03 | 2.999e+04 ± 7.9e+02 | 2.28 ± 0.6 | 9.87 ± 0.11 |
+| outage | direct | 50 | 10 | 3 | 0.5747 ± 0.0023 | 531.7 ± 2.9 | 0 ± 0 | 134 ± 15 | 428 ± 1.2e+02 | 0 ± 0 | 1 ± 0.084 | 0 ± 0 | 0.00651 ± 0.0056 | - |
+| outage | direct | 50 | 30 | 3 | 0.3133 ± 0.0031 | 1545 ± 8 | 0 ± 0 | 137 ± 12 | 445 ± 64 | 0 ± 0 | 1.09 ± 0.3 | 0 ± 0 | 0.00781 ± 0.0056 | - |
+| outage | direct | 50 | 60 | 3 | 0.1951 ± 0.0037 | 3019 ± 14 | 0 ± 0 | 144 ± 14 | 475 ± 89 | 0 ± 0 | 1.12 ± 0.34 | 0 ± 0 | 0.00911 ± 0 | - |
+| outage | direct | 200 | 10 | 3 | 0.573 ± 0.00084 | 2135 ± 2.5 | 0 ± 0 | 279 ± 93 | 894 ± 5.7e+02 | 0 ± 0 | 1.4 ± 0.76 | 0 ± 0 | 0.0055 ± 0.012 | - |
+| outage | direct | 200 | 30 | 3 | 0.3118 ± 0.004 | 6194 ± 35 | 0 ± 0 | 280 ± 65 | 822 ± 2.4e+02 | 0 ± 0 | 1.36 ± 0.39 | 0 ± 0 | 0.00448 ± 0.01 | - |
+| outage | direct | 200 | 60 | 3 | 0.1946 ± 0.0024 | 1.208e+04 ± 34 | 0 ± 0 | 263 ± 35 | 881 ± 2.5e+02 | 0 ± 0 | 1.31 ± 0.041 | 0 ± 0 | 0.00883 ± 0.0044 | - |
+| outage | direct | 500 | 10 | 3 | 0.5765 ± 0.0035 | 5293 ± 47 | 1.333 ± 5.7 | 620 ± 1.5e+02 | 1.71e+03 ± 86 | 0.378 ± 0.82 | 2.25 ± 1 | 0 ± 0 | 0.00825 ± 0.01 | - |
+| outage | direct | 500 | 30 | 3 | 0.3152 ± 0.0029 | 1.54e+04 ± 65 | 1 ± 4.3 | 593 ± 14 | 1.61e+03 ± 2.2e+02 | 0.283 ± 1.2 | 1.98 ± 0.23 | 0 ± 0 | 0.0094 ± 0.0068 | - |
+| outage | direct | 500 | 60 | 3 | 0.1958 ± 0.0013 | 3.015e+04 ± 46 | 1.333 ± 5.7 | 584 ± 21 | 1.6e+03 ± 1.7e+02 | 0.0898 ± 0.39 | 2 ± 0.14 | 0 ± 0 | 0.0117 ± 0.01 | - |
 | outage | ram | 50 | 10 | 3 | 1 ± 0 | 0 ± 0 | 0 ± 0 | 24.3 ± 34 | 76.5 ± 68 | 0.647 ± 0.08 | 6.9 ± 1.2 | 522 ± 9 | 0.482 ± 0.051 | - |
 | outage | ram | 50 | 30 | 3 | 1 ± 0 | 0 ± 0 | 0 ± 0 | 27 ± 32 | 81 ± 54 | 1.08 ± 0.094 | 320 ± 98 | 1534 ± 15 | 1.09 ± 0.12 | - |
 | outage | ram | 50 | 60 | 3 | 1 ± 0 | 0 ± 0 | 0 ± 0 | 29 ± 32 | 81 ± 71 | 0.705 ± 0.15 | 9.77 ± 11 | 3001 ± 6.6 | 1.9 ± 0.026 | - |
@@ -77,9 +95,13 @@ Toplam kosu sayisi: **162**; kosulan senaryolar: capacity, crash, outage; strate
 
 ![timeline_capacity_sqlite.png](figures/timeline_capacity_sqlite.png)
 
+![timeline_crash_direct.png](figures/timeline_crash_direct.png)
+
 ![timeline_crash_ram.png](figures/timeline_crash_ram.png)
 
 ![timeline_crash_sqlite.png](figures/timeline_crash_sqlite.png)
+
+![timeline_outage_direct.png](figures/timeline_outage_direct.png)
 
 ![timeline_outage_ram.png](figures/timeline_outage_ram.png)
 
@@ -90,5 +112,6 @@ Toplam kosu sayisi: **162**; kosulan senaryolar: capacity, crash, outage; strate
 - **H1** (kesintide ikisi ~%100, cokmede SQLite ustun) - ortalama teslim orani: outage/ram: 100%; outage/sqlite: 100%; crash/ram: 68.73%; crash/sqlite: 100%
 - **H2** (RAM put daha dusuk) - put p50: ram=30.9 us, sqlite=741 us (sqlite/ram = 23.9); p99: ram=80.1 us, sqlite=4.3e+03 us
 - **H3** (drain birikimle dogrusal, SQLite biraz yavas) - outage senaryosu: ram: ort. drain=1.51 sn, korelasyon(backlog, drain)=0.942 (n=27); sqlite: ort. drain=1.75 sn, korelasyon(backlog, drain)=0.9 (n=27)
-- **H4** (RAM'de RSS artar, SQLite'ta disk artar) - ram: RSS artisi=3.63 MB, birikim tepesi=5.6e+03, disk tepesi=- MB; sqlite: RSS artisi=1.31 MB, birikim tepesi=6.99e+03, disk tepesi=5.34 MB
+- **H4** (RAM'de RSS artar, SQLite'ta disk artar) - ram: RSS artisi=3.63 MB, birikim tepesi=5.6e+03, disk tepesi=- MB; sqlite: RSS artisi=1.31 MB, birikim tepesi=6.99e+03, disk tepesi=5.34 MB; direct: RSS artisi=0.0394 MB, birikim tepesi=0, disk tepesi=- MB
 - **H5** (kapasite asiminda en eski dusurulur) - capacity senaryosu: ram: teslim orani=67.27%, ort. dusen (dropped)=4.32e+03, ort. kayip=4.31e+03; sqlite: teslim orani=67.17%, ort. dusen (dropped)=4.33e+03, ort. kayip=4.33e+03
+- **H6** (tamponsuz iletimde kayip kesinti suresiyle orantili; tampon bu kaybi onler) - outage: direct teslim=36.11% (beklenen 1-kesinti payi=37.78%), ort. kayip=8.48e+03 mesaj; tamponlu: ram=100%, sqlite=100%; crash: direct teslim=36.22% (beklenen 1-kesinti payi=37.78%), ort. kayip=8.43e+03 mesaj; tamponlu: ram=68.73%, sqlite=100%; kesinti suresine gore direct teslim: 10s=57.47%, 30s=31.34%, 60s=19.52%
