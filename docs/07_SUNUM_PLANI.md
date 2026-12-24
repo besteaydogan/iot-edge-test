@@ -29,7 +29,7 @@ Toplam ≈12:05–12:30. Süre aşılırsa önce 8. slaydı tek cümleye indirin
 
 - Canlı deney çalıştırılmaz (kurulum + 40 sn bekleme 15 dakikada riskli).
 - 6. slaytta, zaman kalırsa, **gerçek ekran kaydı** (`results/screenrec/screen_demo.gif`, ≈60 sn). Kalmazsa grafik aynı şeyi anlatır.
-- Soru-cevapta **etkileşimli pano**: yerelde `results/full/dashboard.html` (üretimi README'de). "Tampon olmasaydı" kartı, seçilen hızda 10/30/60 sn kesinti için direct ile RAM/SQLite'ı yan yana ve tamponun kurtardığı mesaj sayısını gösterir; 5. slayttaki soruya canlı yanıt olarak kullanılabilir. (claude.ai'deki yayımlanmış sürüm direct öncesi veriyi gösterir.)
+- Soru-cevapta **etkileşimli pano**: yerelde `results/full/dashboard.html` (üretimi README'de). "Tampon olmasaydı" kartı, seçilen hızda 10/30/60 sn kesinti için direct ile RAM/SQLite'ı yan yana ve tamponun kurtardığı mesaj sayısını gösterir; 5. slayttaki soruya canlı yanıt olarak kullanılabilir. (claude.ai'deki yayımlanmış sürüm de aynı 216 koşuyu gösterir.)
 
 ## Sunum Teknikleri
 

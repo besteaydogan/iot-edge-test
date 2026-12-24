@@ -43,14 +43,15 @@ Başka bir profilin sonuçları için: `python -m edgebuf.static_dashboard --res
 
 Panonun açık ve koyu teması var; renkler sunumla aynı (krem ve lacivert slaytlar). Sağ üstteki düğme temayı değiştirir ve seçim tarayıcıda hatırlanır. İlk açılışta sistem tercihi kullanılır. Adresin sonuna `?theme=light` ya da `?theme=dark` eklenerek tema sabitlenebilir; sunuma gömerken işe yarar.
 
-### Yayımlanmış sürümler
+### 216 koşuluk sonuç panosu
 
-Not: Aşağıdaki claude.ai sürümleri direct eklenmeden önceki veriyi gösterir; güncel karşılaştırma için yerel panoyu kullanın.
+Tam deneyin tüm sonuçlarını gösterir: tamponlu stratejiler (RAM ve SQLite) için 162 koşu ve tamponsuz kontrol grubu (direct) için 54 koşu, toplam **216 koşu**. Direct'in tamponu olmadığı için sınırlı kapasite senaryosunda koşulmadı.
 
-162 koşuluk tam deneyin sonuçları: senaryo, hız, kesinti süresi ve metrik seçilerek karşılaştırılabilir. Pano şu an yalnızca size açık (paylaşım claude.ai üzerinden).
-https://claude.ai/artifact/Ru6BFybtcim5ScVFAS51VA
-
-**Herkese açık paylaşılabilen pano** (veriler sayfaya gömülü, oturum gerektirmez): https://claude.ai/artifact/VRuUAt93Cv5cVtGXadDU9w · yeniden üretmek için `python -m edgebuf.static_dashboard` → `results/full/dashboard.html`
+| Sürüm | Bağlantı | Erişim |
+|---|---|---|
+| Web panosu (veriler sayfaya gömülü) | https://claude.ai/artifact/VRuUAt93Cv5cVtGXadDU9w | claude.ai'deki paylaşım ayarına bağlı |
+| Veri panosu (aynı 216 koşu) | https://claude.ai/artifact/Ru6BFybtcim5ScVFAS51VA | claude.ai'deki paylaşım ayarına bağlı |
+| Repodaki HTML dosyası | [results/full/dashboard.html](results/full/dashboard.html) | İndirip tarayıcıda açın; GitHub yalnızca kaynak kodunu gösterir |
 
 ## Sunum
 
