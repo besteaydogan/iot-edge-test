@@ -47,8 +47,11 @@ Panonun açık ve koyu teması var; renkler sunumla aynı (krem ve lacivert slay
 
 Tam deneyin tüm sonuçlarını gösterir: tamponlu stratejiler (RAM ve SQLite) için 162 koşu ve tamponsuz kontrol grubu (direct) için 54 koşu, toplam **216 koşu**. Direct'in tamponu olmadığı için sınırlı kapasite senaryosunda koşulmadı.
 
+**[Panoyu tarayıcıda aç](https://besteaydogan.github.io/iot-edge-test/results/full/dashboard.html)** (herkese açık, oturum gerektirmez)
+
 | Sürüm | Bağlantı | Erişim |
 |---|---|---|
+| GitHub Pages | https://besteaydogan.github.io/iot-edge-test/results/full/dashboard.html | Herkese açık |
 | Web panosu (veriler sayfaya gömülü) | https://claude.ai/artifact/VRuUAt93Cv5cVtGXadDU9w | claude.ai'deki paylaşım ayarına bağlı |
 | Veri panosu (aynı 216 koşu) | https://claude.ai/artifact/Ru6BFybtcim5ScVFAS51VA | claude.ai'deki paylaşım ayarına bağlı |
 | Repodaki HTML dosyası | [results/full/dashboard.html](results/full/dashboard.html) | İndirip tarayıcıda açın; GitHub yalnızca kaynak kodunu gösterir |
